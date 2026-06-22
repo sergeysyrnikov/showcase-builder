@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Витрина займов</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --site-bg: #f5f7f9;
+            --text-color: #111827;
+            --card-bg: #fff;
+            --btn-bg: #28a745;
+            --btn-text: #fff;
+            --usp-bg: #eef8f1;
+            --usp-text: #28a745;
+            --font-family: 'Montserrat', Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            margin: 0;
+            background-color: var(--site-bg);
+            color: var(--text-color);
+            font-family: var(--font-family);
+        }
+
+        .header {
+            padding: 40px 20px 28px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 700;
+            line-height: 1.15;
+        }
+
+        .header p {
+            max-width: 720px;
+            margin: 12px auto 0;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            opacity: 0.82;
+        }
+
+        .container {
+            width: min(1200px, 100%);
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .offers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .offer-card {
+            display: flex;
+            min-height: 360px;
+            flex-direction: column;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: var(--card-bg);
+            box-shadow: 0 4px 14px rgba(17, 24, 39, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .offer-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(17, 24, 39, 0.12);
+        }
+
+        .offer-logo {
+            display: flex;
+            height: 64px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        .offer-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .offer-name {
+            margin: 0 0 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .offer-usp {
+            margin-bottom: 15px;
+            padding: 7px 12px;
+            border-radius: 6px;
+            background-color: var(--usp-bg);
+            color: var(--usp-text);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .offer-params {
+            flex: 1;
+        }
+
+        .param-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 10px;
+            padding-bottom: 7px;
+            border-bottom: 1px dashed #e5e7eb;
+            font-size: 0.92rem;
+        }
+
+        .param-label {
+            color: #6b7280;
+        }
+
+        .param-value {
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .param-value_accent {
+            color: #28a745;
+        }
+
+        .btn-apply {
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px 16px;
+            border-radius: 8px;
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            font-size: 1.05rem;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .btn-apply:hover {
+            opacity: 0.9;
+        }
+
+        .message {
+            padding: 48px 20px;
+            color: #6b7280;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .message_error {
+            color: #dc3545;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 14px;
+            }
+
+            .header {
+                padding: 32px 14px 20px;
+            }
+
+            .offers-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header" id="showcase-header">
+        <h1 id="showcase-title">Подбор займов</h1>
+        <p id="showcase-subtitle">Лучшие предложения от МФО с высоким одобрением</p>
+    </header>
+
+    <main class="container">
+        <div id="loading" class="message">Загрузка предложений...</div>
+        <div id="error" class="message message_error" hidden>Ошибка загрузки витрины. Обновите страницу или попробуйте позже.</div>
+        <div id="empty" class="message" hidden>Сейчас нет доступных предложений.</div>
+        <div id="offers-container" class="offers-grid"></div>
+    </main>
+
+    <script>
+        const DEFAULT_SLUG = 'demo';
+        const DEFAULT_BUTTON_TEXT = 'Оформить заявку';
+
+        document.addEventListener('DOMContentLoaded', loadShowcase);
+
+        async function loadShowcase() {
+            const slug = getSlugFromPath(window.location.pathname);
+            const apiUrl = `/api/v1/public/showcase/${encodeURIComponent(slug)}`;
+            const fetchUrl = window.location.protocol === 'file:'
+                ? `http://localhost:8000${apiUrl}`
+                : apiUrl;
+
+            try {
+                const response = await fetch(fetchUrl);
+                if (!response.ok) {
+                    showError(await getShowcaseErrorMessage(response, slug));
+                    return;
+                }
+
+                renderShowcase(await response.json());
+            } catch (error) {
+                console.error('Showcase loading failed:', error);
+                showError('Ошибка загрузки витрины. Обновите страницу или попробуйте позже.');
+            }
+        }
+
+        async function getShowcaseErrorMessage(response, slug) {
+            try {
+                const payload = await response.json();
+                if (payload?.error?.code === 'SHOWCASE_NOT_FOUND') {
+                    return `Витрина «${slug}» не найдена. Проверьте адрес или откройте /demo.`;
+                }
+            } catch {
+                // ignore JSON parse errors
+            }
+
+            return 'Ошибка загрузки витрины. Обновите страницу или попробуйте позже.';
+        }
+
+        function showError(message) {
+            document.getElementById('error').textContent = message;
+            setVisible('loading', false);
+            setVisible('error', true);
+        }
+
+        function getSlugFromPath(pathname) {
+            const parts = pathname.split('/').filter(Boolean);
+            return parts.length > 0 ? parts[parts.length - 1] : DEFAULT_SLUG;
+        }
+
+        function renderShowcase(data) {
+            setVisible('loading', false);
+
+            const showcase = data.showcase || {};
+            const offers = Array.isArray(data.offers) ? data.offers : [];
+
+            applyShowcaseTheme(showcase);
+            setTextIfPresent('showcase-title', showcase.text_title);
+            setTextIfPresent('showcase-subtitle', showcase.text_subtitle);
+
+            if (offers.length === 0) {
+                setVisible('empty', true);
+                return;
+            }
+
+            const container = document.getElementById('offers-container');
+            const buttonText = showcase.text_button || DEFAULT_BUTTON_TEXT;
+            offers.forEach((offer) => container.appendChild(createOfferCard(offer, buttonText)));
+        }
+
+        function applyShowcaseTheme(showcase) {
+            const root = document.documentElement;
+            setCssVariable(root, '--site-bg', showcase.color_site_background);
+            setCssVariable(root, '--text-color', showcase.color_text_blocks);
+            setCssVariable(root, '--card-bg', showcase.color_offers_background);
+            setCssVariable(root, '--btn-bg', showcase.color_button_background);
+            setCssVariable(root, '--btn-text', showcase.color_button_text);
+            setCssVariable(root, '--usp-bg', showcase.color_usp_background);
+            setCssVariable(root, '--usp-text', showcase.color_usp_text);
+            setCssVariable(root, '--font-family', normalizeFontFamily(showcase.font_family));
+        }
+
+        function createOfferCard(offer, buttonText) {
+            const card = document.createElement('article');
+            card.className = 'offer-card';
+
+            card.appendChild(createLogo(offer));
+            card.appendChild(createOfferName(offer.name));
+
+            if (offer.usp) {
+                card.appendChild(createTextBlock('div', 'offer-usp', offer.usp));
+            }
+
+            card.appendChild(createParams(offer));
+            card.appendChild(createApplyButton(offer.url, buttonText));
+
+            return card;
+        }
+
+        function createLogo(offer) {
+            const logo = document.createElement('div');
+            logo.className = 'offer-logo';
+
+            const src = offer.rounded_logo_url || offer.logo_url;
+            if (!src) {
+                return logo;
+            }
+
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = offer.name || 'Логотип оффера';
+            img.loading = 'lazy';
+            logo.appendChild(img);
+
+            return logo;
+        }
+
+        function createOfferName(name) {
+            return createTextBlock('h2', 'offer-name', name || 'Предложение');
+        }
+
+        function createParams(offer) {
+            const params = document.createElement('div');
+            params.className = 'offer-params';
+
+            appendParam(params, 'Сумма:', formatRange(offer.amount_from, offer.amount_to, '₽'));
+            appendParam(params, 'Срок:', formatRange(offer.term_from, offer.term_to, 'дней'));
+            appendParam(
+                params,
+                'Ставка:',
+                offer.rate_from !== null && offer.rate_from !== undefined ? `от ${offer.rate_from}%` : '',
+            );
+            appendParam(params, 'Одобрение:', offer.approval_rate, true);
+
+            return params;
+        }
+
+        function appendParam(container, label, value, accent = false) {
+            if (!value) {
+                return;
+            }
+
+            const row = document.createElement('div');
+            row.className = 'param-row';
+            row.append(
+                createTextBlock('span', 'param-label', label),
+                createTextBlock('span', accent ? 'param-value param-value_accent' : 'param-value', value),
+            );
+            container.appendChild(row);
+        }
+
+        function createApplyButton(url, text) {
+            const button = document.createElement('a');
+            button.className = 'btn-apply';
+            button.href = isSafeUrl(url) ? url : '#';
+            button.target = '_blank';
+            button.rel = 'nofollow noopener';
+            button.textContent = text;
+            return button;
+        }
+
+        function createTextBlock(tagName, className, text) {
+            const element = document.createElement(tagName);
+            element.className = className;
+            element.textContent = text;
+            return element;
+        }
+
+        function formatRange(from, to, unit) {
+            if (to !== null && to !== undefined) {
+                return `до ${to} ${unit}`;
+            }
+
+            if (from !== null && from !== undefined) {
+                return `от ${from} ${unit}`;
+            }
+
+            return '';
+        }
+
+        function setTextIfPresent(id, value) {
+            if (value) {
+                document.getElementById(id).textContent = value;
+            }
+        }
+
+        function setVisible(id, visible) {
+            document.getElementById(id).hidden = !visible;
+        }
+
+        function setCssVariable(root, name, value) {
+            if (value) {
+                root.style.setProperty(name, value);
+            }
+        }
+
+        function normalizeFontFamily(fontFamily) {
+            return fontFamily ? `${fontFamily}, Arial, sans-serif` : '';
+        }
+
+        function isSafeUrl(url) {
+            if (!url) {
+                return false;
+            }
+
+            try {
+                const parsedUrl = new URL(url, window.location.origin);
+                return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:';
+            } catch {
+                return false;
+            }
+        }
+    </script>
+</body>
+</html>

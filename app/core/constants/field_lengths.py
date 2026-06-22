@@ -1,0 +1,7 @@
+"""Shared max lengths for string fields (ORM and API)."""
+
+URL_MAX_LENGTH = 2048
+SLUG_MAX_LENGTH = 128
+DOMAIN_MAX_LENGTH = 255
+NAME_MAX_LENGTH = 256
+INN_MAX_LENGTH = 12

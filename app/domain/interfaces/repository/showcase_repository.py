@@ -1,0 +1,19 @@
+from abc import ABC, abstractmethod
+from typing import Sequence
+
+from app.domain.interfaces.repository.repository import IRepository
+from app.domain.models.showcase import Showcase
+
+
+class IShowcaseRepository(IRepository[Showcase], ABC):
+    """Repository interface for Showcase entities."""
+
+    @abstractmethod
+    async def get_by_slug(self, slug: str) -> Showcase | None:
+        """Get a showcase by its URL slug."""
+        ...
+
+    @abstractmethod
+    async def list_all(self, *, limit: int = 100, offset: int = 0) -> tuple[Sequence[Showcase], int]:
+        """List showcases with pagination."""
+        ...
