@@ -30,3 +30,6 @@ class Showcase:
     # Баннеры
     image_banner_desktop: str | None = None
     image_banner_mobile: str | None = None
+
+    # Офферы
+    offer_ids: list[UUID] | None = None

@@ -19,6 +19,9 @@ class Container(containers.DeclarativeContainer):
             "app.interfaces.api.routes.health",
             "app.interfaces.api.routes.base",
             "app.interfaces.api.routes.public_showcase",
+            "app.interfaces.api.routes.admin_showcases",
+            "app.interfaces.api.routes.admin_offers",
+            "app.interfaces.api.dependencies.uow",
             "app.app",
         ],
     )

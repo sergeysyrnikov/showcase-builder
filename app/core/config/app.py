@@ -25,6 +25,10 @@ class APPSettings(BaseSettings):
         False,
         description="Включение режима отладки (debug)",
     )
+    admin_api_key: str = Field(
+        "dev_admin_key",
+        description="Ключ доступа к Admin API",
+    )
 
     model_config = SettingsConfigDict(
         env_prefix="APP_",

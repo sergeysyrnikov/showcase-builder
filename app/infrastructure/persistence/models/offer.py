@@ -4,10 +4,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.core.constants.field_lengths import INN_MAX_LENGTH, NAME_MAX_LENGTH, URL_MAX_LENGTH
 from app.domain.models.offer import Offer as DomainOffer
 from app.infrastructure.persistence.database import Base
-from app.infrastructure.persistence.models.mixins import DomainMappingMixin, PrimaryKeyMixin
+from app.infrastructure.persistence.models.mixins import DomainMappingMixin, PrimaryKeyMixin, TimestampsMixin
 
 
-class Offer(Base, PrimaryKeyMixin, DomainMappingMixin[DomainOffer]):
+class Offer(Base, PrimaryKeyMixin, TimestampsMixin, DomainMappingMixin[DomainOffer]):
     __tablename__ = "offers"
     __domain_cls__ = DomainOffer
 

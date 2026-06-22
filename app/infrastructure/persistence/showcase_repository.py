@@ -17,6 +17,13 @@ class ShowcaseRepository(IShowcaseRepository):
 
     async def save(self, item: DomainShowcase) -> UUID:
         model = Showcase.from_domain(item)
+        if item.offer_ids is not None:
+            from app.infrastructure.persistence.models.showcase_offers import ShowcaseOffer
+
+            model.showcase_offers = [
+                ShowcaseOffer(offer_id=oid, sort_order=idx) for idx, oid in enumerate(item.offer_ids)
+            ]
+
         self._session.add(model)
         await self._session.flush()
         return model.id
@@ -36,7 +43,7 @@ class ShowcaseRepository(IShowcaseRepository):
         return model.to_domain()
 
     async def list_all(self, *, limit: int = 100, offset: int = 0) -> tuple[Sequence[DomainShowcase], int]:
-        stmt = select(Showcase).limit(limit).offset(offset)
+        stmt = select(Showcase).order_by(Showcase.updated_at.desc()).limit(limit).offset(offset)
         result = await self._session.execute(stmt)
         models = result.scalars().all()
 
@@ -44,3 +51,35 @@ class ShowcaseRepository(IShowcaseRepository):
         total = await self._session.scalar(count_stmt) or 0
 
         return [m.to_domain() for m in models], total
+
+    async def patch_by_id(self, _id: UUID, **updates: dict) -> DomainShowcase | None:
+        stmt = select(Showcase).where(Showcase.id == _id).with_for_update()
+        result = await self._session.execute(stmt)
+        model = result.scalar_one_or_none()
+        if model is None:
+            return None
+
+        offer_ids = updates.pop("offer_ids", None)
+
+        for key, value in updates.items():
+            if hasattr(model, key):
+                setattr(model, key, value)
+
+        if offer_ids is not None:
+            from app.infrastructure.persistence.models.showcase_offers import ShowcaseOffer
+
+            model.showcase_offers = [ShowcaseOffer(offer_id=oid, sort_order=idx) for idx, oid in enumerate(offer_ids)]
+
+        await self._session.flush()
+        return model.to_domain()
+
+    async def delete_by_id(self, _id: UUID) -> bool:
+        stmt = select(Showcase).where(Showcase.id == _id)
+        result = await self._session.execute(stmt)
+        model = result.scalar_one_or_none()
+        if model is None:
+            return False
+
+        await self._session.delete(model)
+        await self._session.flush()
+        return True

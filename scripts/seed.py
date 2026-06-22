@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from app.core.config.settings import settings
 from app.infrastructure.persistence.models.offer import Offer
 from app.infrastructure.persistence.models.showcase import Showcase
+from app.infrastructure.persistence.models.showcase_offers import ShowcaseOffer
 
 
 async def run_seed() -> None:
@@ -82,6 +83,19 @@ async def run_seed() -> None:
                 index_elements=["external_id"], set_={k: v for k, v in o_data.items() if k != "external_id"}
             )
             await session.execute(stmt_offer)
+
+        # Seed ShowcaseOffers (link offers to showcase)
+        showcase_offers_data = [
+            {"showcase_id": showcase_data["id"], "offer_id": offers_data[0]["id"], "sort_order": 0},
+            {"showcase_id": showcase_data["id"], "offer_id": offers_data[1]["id"], "sort_order": 1},
+        ]
+
+        for so_data in showcase_offers_data:
+            stmt_so = insert(ShowcaseOffer).values(**so_data)
+            stmt_so = stmt_so.on_conflict_do_update(
+                index_elements=["showcase_id", "offer_id"], set_={"sort_order": so_data["sort_order"]}
+            )
+            await session.execute(stmt_so)
 
         await session.commit()
 

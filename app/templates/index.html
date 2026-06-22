@@ -51,6 +51,21 @@
             opacity: 0.82;
         }
 
+        .banner-container {
+            width: min(1200px, 100%);
+            margin: 0 auto 20px;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .banner-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto;
+        }
+
         .container {
             width: min(1200px, 100%);
             margin: 0 auto;
@@ -174,6 +189,11 @@
                 padding: 14px;
             }
 
+            .banner-container {
+                padding: 0 14px;
+                margin-bottom: 14px;
+            }
+
             .header {
                 padding: 32px 14px 20px;
             }
@@ -189,6 +209,13 @@
         <h1 id="showcase-title">Подбор займов</h1>
         <p id="showcase-subtitle">Лучшие предложения от МФО с высоким одобрением</p>
     </header>
+
+    <div class="banner-container" id="banner-container" hidden>
+        <picture>
+            <source id="banner-mobile-source" media="(max-width: 480px)" srcset="">
+            <img id="banner-image" src="" alt="Баннер" class="banner-image" style="min-height: 100px; background-color: #e5e7eb;">
+        </picture>
+    </div>
 
     <main class="container">
         <div id="loading" class="message">Загрузка предложений...</div>
@@ -257,6 +284,7 @@
             applyShowcaseTheme(showcase);
             setTextIfPresent('showcase-title', showcase.text_title);
             setTextIfPresent('showcase-subtitle', showcase.text_subtitle);
+            setupBanner(showcase.image_banner_desktop, showcase.image_banner_mobile);
 
             if (offers.length === 0) {
                 setVisible('empty', true);
@@ -278,6 +306,32 @@
             setCssVariable(root, '--usp-bg', showcase.color_usp_background);
             setCssVariable(root, '--usp-text', showcase.color_usp_text);
             setCssVariable(root, '--font-family', normalizeFontFamily(showcase.font_family));
+        }
+
+        function setupBanner(desktopUrl, mobileUrl) {
+            const container = document.getElementById('banner-container');
+            const img = document.getElementById('banner-image');
+            const source = document.getElementById('banner-mobile-source');
+
+            if (!desktopUrl && !mobileUrl) {
+                container.hidden = true;
+                return;
+            }
+
+            container.hidden = false;
+
+            const finalDesktop = desktopUrl || mobileUrl;
+            const finalMobile = mobileUrl || desktopUrl;
+
+            // Force browser to reload image if it was broken before
+            img.src = finalDesktop;
+            source.srcset = finalMobile;
+            
+            // Add error handler to hide broken images
+            img.onerror = function() {
+                console.error('Failed to load banner image:', this.src);
+                container.hidden = true;
+            };
         }
 
         function createOfferCard(offer, buttonText) {

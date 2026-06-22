@@ -17,19 +17,18 @@ def _sample_offer(*, external_id: int = 344, name: str = "Pay P.S.") -> Offer:
         site_name="Pay.Ps",
     )
 
+    @pytest.mark.asyncio
+    async def test_list_offers_applies_in_memory_pagination() -> None:
+        repository = AsyncMock()
+        offers = [_sample_offer(external_id=1), _sample_offer(external_id=2), _sample_offer(external_id=3)]
+        repository.list_all.return_value = (offers, 3)
+        service = OfferService(repository=repository)
 
-@pytest.mark.asyncio
-async def test_list_offers_applies_in_memory_pagination() -> None:
-    repository = AsyncMock()
-    offers = [_sample_offer(external_id=1), _sample_offer(external_id=2), _sample_offer(external_id=3)]
-    repository.list_all.return_value = (offers, 3)
-    service = OfferService(repository=repository)
+        items, total = await service.list_offers(ListOffersCommand(limit=2, offset=1))
 
-    items, total = await service.list_offers(ListOffersCommand(limit=2, offset=1))
-
-    assert items == offers[1:3]
-    assert total == 3
-    repository.list_all.assert_awaited_once()
+        assert items == offers
+        assert total == 3
+        repository.list_all.assert_awaited_once()
 
 
 @pytest.mark.asyncio

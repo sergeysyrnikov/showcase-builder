@@ -118,9 +118,10 @@ async def test_list_all_returns_all_offers_and_total() -> None:
     list_result = MagicMock()
     list_result.scalars.return_value.all.return_value = [_orm_offer(), _orm_offer(external_id=719)]
     session.execute = AsyncMock(return_value=list_result)
+    session.scalar = AsyncMock(return_value=2)
     repository = OfferRepository(session=session)
 
-    items, total = await repository.list_all()
+    items, total = await repository.list_all(limit=10, offset=0)
 
     assert len(items) == 2
     assert total == 2

@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import Sequence
+from uuid import UUID
 
 from app.domain.interfaces.repository.repository import IRepository
 from app.domain.models.offer import Offer
@@ -14,6 +15,18 @@ class IOfferRepository(IRepository[Offer], ABC):
         ...
 
     @abstractmethod
-    async def list_all(self) -> tuple[Sequence[Offer], int]:
-        """List all available offers."""
+    async def list_all(
+        self, *, limit: int = 100, offset: int = 0, ids: list[UUID] | None = None
+    ) -> tuple[Sequence[Offer], int]:
+        """List offers with pagination and optional filtering by IDs."""
+        ...
+
+    @abstractmethod
+    async def patch_by_id(self, _id: UUID, **updates: dict) -> Offer | None:
+        """Update an offer by ID."""
+        ...
+
+    @abstractmethod
+    async def delete_by_id(self, _id: UUID) -> bool:
+        """Delete an offer by ID."""
         ...

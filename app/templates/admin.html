@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конструктор витрин</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f3f4f6;
+            --text-color: #1f2937;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --danger: #ef4444;
+            --border: #e5e7eb;
+            --card-bg: #ffffff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1, h2, h3 { margin: 0; }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            background-color: var(--primary);
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover { background-color: var(--primary-hover); }
+        .btn-danger { background-color: var(--danger); }
+        .btn-danger:hover { background-color: #dc2626; }
+        .btn-secondary { background-color: #6b7280; }
+        .btn-secondary:hover { background-color: #4b5563; }
+        
+        .btn:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+        .btn-danger:focus {
+            outline: 2px solid var(--danger);
+        }
+        .btn-secondary:focus {
+            outline: 2px solid #6b7280;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+        }
+
+        .auth-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .auth-modal {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th { font-weight: 600; background: #f9fafb; }
+
+        .hidden { display: none !important; }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .offer-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background: white;
+            transition: opacity 0.2s;
+        }
+
+        .offer-item.dragging {
+            opacity: 0.5;
+            background: #f9fafb;
+        }
+
+        .drag-handle {
+            cursor: grab;
+            color: #9ca3af;
+            padding: 0 10px;
+            user-select: none;
+            font-size: 1.2rem;
+        }
+        
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .color-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .color-input input[type="color"] {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .external-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .external-link:hover {
+            text-decoration: underline;
+        }
+        .external-link svg {
+            width: 14px;
+            height: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="auth-overlay" class="auth-overlay">
+        <div class="auth-modal">
+            <h2>Вход в админку</h2>
+            <p style="color: #6b7280; font-size: 0.9rem; margin-bottom: 20px;">Введите X-API-KEY для доступа</p>
+            <form id="auth-form">
+                <div class="form-group">
+                    <input type="password" id="api-key-input" class="form-control" placeholder="X-API-KEY" required>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Войти</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container hidden" id="app-content">
+        <header>
+            <h1>Конструктор витрин</h1>
+            <button class="btn btn-danger" onclick="logout()">Выйти</button>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('showcases')">Витрины</div>
+            <div class="tab" onclick="switchTab('offers')">Офферы</div>
+        </div>
+
+        <!-- Showcases Tab -->
+        <div id="tab-showcases">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Список витрин</h2>
+                    <button class="btn" onclick="openShowcaseModal()">Создать витрину</button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Slug</th>
+                                <th>Заголовок</th>
+                                <th>Трекинг домен</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="showcases-table-body">
+                            <!-- Showcases will be rendered here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Offers Tab -->
+        <div id="tab-offers" class="hidden">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Список офферов</h2>
+                    <button class="btn" onclick="openOfferModal()">Создать оффер</button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID (внешний)</th>
+                                <th>Название</th>
+                                <th>Сайт МФО</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="offers-table-body">
+                            <!-- Offers will be rendered here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Showcase Modal -->
+    <div id="showcase-modal" class="auth-overlay hidden">
+        <div class="auth-modal" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 id="showcase-modal-title">Создать витрину</h2>
+                <button class="btn" style="background: transparent; color: #6b7280;" onclick="closeModals()">✕</button>
+            </div>
+            <form id="showcase-form">
+                <input type="hidden" id="showcase-id">
+                
+                <div class="grid">
+                    <div>
+                        <h3>Основные</h3>
+                        <div class="form-group">
+                            <label>Slug (URL) *</label>
+                            <input type="text" id="sc-slug" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Трекинг домен</label>
+                            <input type="text" id="sc-tracking" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Заголовок (h1)</label>
+                            <input type="text" id="sc-title" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Подзаголовок</label>
+                            <input type="text" id="sc-subtitle" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Текст на кнопке</label>
+                            <input type="text" id="sc-button-text" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Баннер (Десктоп URL)</label>
+                            <input type="url" id="sc-banner-desktop" class="form-control" placeholder="https://dummyimage.com/1200x400/f3f4f6/a1a1aa.png?text=Desktop+Banner">
+                        </div>
+                        <div class="form-group">
+                            <label>Баннер (Мобайл URL)</label>
+                            <input type="url" id="sc-banner-mobile" class="form-control" placeholder="https://dummyimage.com/600x400/f3f4f6/a1a1aa.png?text=Mobile+Banner">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3>Цвета</h3>
+                        <div class="form-group color-input">
+                            <input type="color" id="sc-color-bg" value="#f5f7f9">
+                            <label>Фон сайта</label>
+                        </div>
+                        <div class="form-group color-input">
+                            <input type="color" id="sc-color-text" value="#111827">
+                            <label>Текст</label>
+                        </div>
+                        <div class="form-group color-input">
+                            <input type="color" id="sc-color-card" value="#ffffff">
+                            <label>Фон карточек</label>
+                        </div>
+                        <div class="form-group color-input">
+                            <input type="color" id="sc-color-btn" value="#28a745">
+                            <label>Фон кнопки</label>
+                        </div>
+                        <div class="form-group color-input">
+                            <input type="color" id="sc-color-btn-text" value="#ffffff">
+                            <label>Текст кнопки</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3>Привязанные офферы</h3>
+                    <p style="font-size: 0.85rem; color: #6b7280; margin-bottom: 10px;">Выберите офферы для отображения на витрине</p>
+                    <div id="showcase-offers-list" style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border); padding: 10px; border-radius: 6px;">
+                        <!-- Checkboxes will be rendered here -->
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 30px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModals()">Отмена</button>
+                    <button type="submit" class="btn">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Offer Modal -->
+    <div id="offer-modal" class="auth-overlay hidden">
+        <div class="auth-modal" style="max-width: 600px; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 id="offer-modal-title">Создать оффер</h2>
+                <button class="btn" style="background: transparent; color: #6b7280;" onclick="closeModals()">✕</button>
+            </div>
+            <form id="offer-form">
+                <input type="hidden" id="offer-id">
+                
+                <div class="grid">
+                    <div>
+                        <h3>Основные</h3>
+                        <div class="form-group">
+                            <label>Внешний ID *</label>
+                            <input type="number" id="of-ext-id" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Название *</label>
+                            <input type="text" id="of-name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Сайт МФО *</label>
+                            <input type="text" id="of-site-name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Ссылка (URL) *</label>
+                            <input type="url" id="of-url" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Ссылка на логотип *</label>
+                            <input type="url" id="of-logo" class="form-control" required value="https://logo.s3lds.ru/offers/344/logo/">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3>Условия</h3>
+                        <div class="form-group">
+                            <label>УТП (плашка)</label>
+                            <input type="text" id="of-usp" class="form-control" placeholder="Например: Получение онлайн">
+                        </div>
+                        <div class="form-group">
+                            <label>Сумма до (₽)</label>
+                            <input type="number" id="of-amount-to" class="form-control" placeholder="20000">
+                        </div>
+                        <div class="form-group">
+                            <label>Срок до (дней)</label>
+                            <input type="number" id="of-term-to" class="form-control" placeholder="30">
+                        </div>
+                        <div class="form-group">
+                            <label>Ставка от (%)</label>
+                            <input type="number" step="0.01" id="of-rate-from" class="form-control" placeholder="0.8">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 30px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModals()">Отмена</button>
+                    <button type="submit" class="btn">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Alert Modal -->
+    <div id="alert-modal" class="auth-overlay hidden" style="z-index: 2000;">
+        <div class="auth-modal" style="max-width: 400px; text-align: center;">
+            <h3 style="margin-bottom: 15px;">Внимание</h3>
+            <p id="alert-message" style="margin-bottom: 25px; color: #4b5563;"></p>
+            <button class="btn" onclick="closeAlert()" style="width: 100%;">Понятно</button>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="auth-overlay hidden" style="z-index: 2000;">
+        <div class="auth-modal" style="max-width: 400px; text-align: center;">
+            <h3 style="margin-bottom: 15px;">Подтверждение</h3>
+            <p id="confirm-message" style="margin-bottom: 25px; color: #4b5563;"></p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button id="confirm-btn-cancel" class="btn btn-secondary" style="flex: 1;" onclick="resolveConfirm(false)">Отмена</button>
+                <button id="confirm-btn-ok" class="btn btn-danger" style="flex: 1;" onclick="resolveConfirm(true)">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let apiKey = localStorage.getItem('admin_api_key');
+        let allOffers = [];
+        let draggedItem = null;
+
+        // --- Custom Modals Logic ---
+        let alertResolve = null;
+        function showAlert(msg) {
+            return new Promise(resolve => {
+                document.getElementById('alert-message').textContent = msg;
+                document.getElementById('alert-modal').classList.remove('hidden');
+                alertResolve = resolve;
+            });
+        }
+        function closeAlert() {
+            document.getElementById('alert-modal').classList.add('hidden');
+            if (alertResolve) alertResolve();
+        }
+
+        let confirmResolve = null;
+        let confirmKeydownHandler = null;
+
+        function showConfirm(msg) {
+            return new Promise(resolve => {
+                document.getElementById('confirm-message').textContent = msg;
+                document.getElementById('confirm-modal').classList.remove('hidden');
+                
+                const btnCancel = document.getElementById('confirm-btn-cancel');
+                const btnOk = document.getElementById('confirm-btn-ok');
+                
+                // Set focus to Cancel button by default with a slight delay
+                // to ensure the modal is fully visible and browser can apply focus styles
+                setTimeout(() => {
+                    btnCancel.focus();
+                }, 10);
+                
+                // Handle keyboard navigation
+                confirmKeydownHandler = function(e) {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        if (document.activeElement === btnCancel) {
+                            btnOk.focus();
+                        } else {
+                            btnCancel.focus();
+                        }
+                    } else if (e.key === 'Escape') {
+                        e.preventDefault();
+                        resolveConfirm(false);
+                    }
+                };
+                
+                document.addEventListener('keydown', confirmKeydownHandler);
+                confirmResolve = resolve;
+            });
+        }
+
+        function resolveConfirm(result) {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            if (confirmKeydownHandler) {
+                document.removeEventListener('keydown', confirmKeydownHandler);
+                confirmKeydownHandler = null;
+            }
+            if (confirmResolve) confirmResolve(result);
+        }
+
+        // Drag and Drop handlers
+        function handleDragStart(e) {
+            draggedItem = this;
+            setTimeout(() => this.classList.add('dragging'), 0);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            if (this === draggedItem) return;
+            const bounding = this.getBoundingClientRect();
+            const offset = bounding.y + (bounding.height / 2);
+            if (e.clientY - offset > 0) {
+                this.parentNode.insertBefore(draggedItem, this.nextSibling);
+            } else {
+                this.parentNode.insertBefore(draggedItem, this);
+            }
+        }
+
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+            draggedItem = null;
+        }
+
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            apiKey = document.getElementById('api-key-input').value;
+            localStorage.setItem('admin_api_key', apiKey);
+            await initApp();
+        });
+
+        function logout() {
+            localStorage.removeItem('admin_api_key');
+            apiKey = null;
+            document.getElementById('app-content').classList.add('hidden');
+            document.getElementById('auth-overlay').classList.remove('hidden');
+        }
+
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            // Защита от ввода кириллицы и других не-ASCII символов в HTTP заголовки
+            if (apiKey && /[^\x00-\x7F]/.test(apiKey)) {
+                await showAlert('API ключ содержит недопустимые символы (разрешены только латинские буквы и цифры)');
+                logout();
+                throw new Error('Invalid characters in API key');
+            }
+
+            const headers = {
+                'X-API-KEY': apiKey,
+                'Content-Type': 'application/json'
+            };
+            
+            const options = { method, headers };
+            if (body) options.body = JSON.stringify(body);
+
+            try {
+                const res = await fetch(`/api/v1/admin${endpoint}`, options);
+                
+                if (res.status === 401) {
+                    await showAlert('Неверный API ключ');
+                    logout();
+                    throw new Error('Unauthorized');
+                }
+                
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    await showAlert(`Ошибка: ${err.error?.message || res.statusText}`);
+                    throw new Error('API Error');
+                }
+
+                if (res.status === 204) return null;
+                return await res.json();
+            } catch (error) {
+                console.error("Fetch error:", error);
+                throw error;
+            }
+        }
+
+        async function initApp() {
+            if (!apiKey) return;
+            
+            try {
+                // Test auth by fetching showcases
+                await loadShowcases();
+                await loadOffers();
+                
+                document.getElementById('auth-overlay').classList.add('hidden');
+                document.getElementById('app-content').classList.remove('hidden');
+            } catch (e) {
+                console.error("Init error:", e);
+                // If auth failed, loadShowcases threw an error and logout was called.
+                // We don't want to hide the overlay in this case.
+                document.getElementById('auth-overlay').classList.remove('hidden');
+                document.getElementById('app-content').classList.add('hidden');
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('tab-showcases').classList.add('hidden');
+            document.getElementById('tab-offers').classList.add('hidden');
+            
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+        }
+
+        // --- Showcases ---
+
+        async function loadShowcases() {
+            const data = await apiCall('/showcases?limit=100');
+            if (!data) return; // In case of 401, apiCall throws, but just to be safe
+            
+            const tbody = document.getElementById('showcases-table-body');
+            tbody.innerHTML = '';
+            
+            data.items.forEach(sc => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <a href="/${sc.slug}" target="_blank" class="external-link" title="Открыть витрину">
+                            ${sc.slug}
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                <polyline points="15 3 21 3 21 9"></polyline>
+                                <line x1="10" y1="14" x2="21" y2="3"></line>
+                            </svg>
+                        </a>
+                    </td>
+                    <td>${sc.text_title || '-'}</td>
+                    <td>${sc.tracking_domain || '-'}</td>
+                    <td>
+                        <button class="btn" style="padding: 4px 8px; font-size: 0.8rem;" onclick='editShowcase(${JSON.stringify(sc).replace(/'/g, "&#39;")})'>Ред.</button>
+                        <button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.8rem;" onclick="deleteShowcase('${sc.id}', '${sc.slug}')">Удал.</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openShowcaseModal(sc = null) {
+            document.getElementById('showcase-modal-title').textContent = sc ? 'Редактировать витрину' : 'Создать витрину';
+            document.getElementById('showcase-id').value = sc ? sc.id : '';
+            
+            document.getElementById('sc-slug').value = sc?.slug || '';
+            document.getElementById('sc-tracking').value = sc?.tracking_domain || '';
+            document.getElementById('sc-title').value = sc?.text_title || '';
+            document.getElementById('sc-subtitle').value = sc?.text_subtitle || '';
+            document.getElementById('sc-button-text').value = sc?.text_button || '';
+            document.getElementById('sc-banner-desktop').value = sc?.image_banner_desktop || '';
+            document.getElementById('sc-banner-mobile').value = sc?.image_banner_mobile || '';
+            
+            document.getElementById('sc-color-bg').value = sc?.color_site_background || '#f5f7f9';
+            document.getElementById('sc-color-text').value = sc?.color_text_blocks || '#111827';
+            document.getElementById('sc-color-card').value = sc?.color_offers_background || '#ffffff';
+            document.getElementById('sc-color-btn').value = sc?.color_button_background || '#28a745';
+            document.getElementById('sc-color-btn-text').value = sc?.color_button_text || '#ffffff';
+
+            renderOfferCheckboxes(sc?.offer_ids || []);
+            document.getElementById('showcase-modal').classList.remove('hidden');
+        }
+
+        function editShowcase(sc) {
+            openShowcaseModal(sc);
+        }
+
+        async function deleteShowcase(id, slug) {
+            const confirmed = await showConfirm(`Удалить витрину "${slug}"?`);
+            if (!confirmed) return;
+            await apiCall(`/showcases/${id}`, 'DELETE');
+            loadShowcases();
+        }
+
+        document.getElementById('showcase-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const selectedOffers = Array.from(document.querySelectorAll('input[name="sc-offers"]:checked')).map(cb => cb.value);
+            
+            const payload = {
+                slug: document.getElementById('sc-slug').value,
+                tracking_domain: document.getElementById('sc-tracking').value || null,
+                text_title: document.getElementById('sc-title').value || null,
+                text_subtitle: document.getElementById('sc-subtitle').value || null,
+                text_button: document.getElementById('sc-button-text').value || null,
+                image_banner_desktop: document.getElementById('sc-banner-desktop').value || null,
+                image_banner_mobile: document.getElementById('sc-banner-mobile').value || null,
+                color_site_background: document.getElementById('sc-color-bg').value,
+                color_text_blocks: document.getElementById('sc-color-text').value,
+                color_offers_background: document.getElementById('sc-color-card').value,
+                color_button_background: document.getElementById('sc-color-btn').value,
+                color_button_text: document.getElementById('sc-color-btn-text').value,
+                offer_ids: selectedOffers
+            };
+
+            const id = document.getElementById('showcase-id').value;
+            
+            try {
+                if (id) {
+                    await apiCall(`/showcases/${id}`, 'PATCH', payload);
+                } else {
+                    await apiCall('/showcases', 'POST', payload);
+                }
+                closeModals();
+                loadShowcases();
+            } catch (e) {
+                console.error(e);
+            }
+        });
+
+        // --- Offers ---
+
+        async function loadOffers() {
+            const data = await apiCall('/offers?limit=100');
+            allOffers = data.items;
+            const tbody = document.getElementById('offers-table-body');
+            tbody.innerHTML = '';
+            
+            data.items.forEach(offer => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${offer.external_id}</td>
+                    <td><strong>${offer.name}</strong></td>
+                    <td>${offer.site_name}</td>
+                    <td>
+                        <button class="btn" style="padding: 4px 8px; font-size: 0.8rem;" onclick='editOffer(${JSON.stringify(offer).replace(/'/g, "&#39;")})'>Ред.</button>
+                        <button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.8rem;" onclick="deleteOffer('${offer.id}', '${offer.name.replace(/'/g, "\\'")}')">Удал.</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderOfferCheckboxes(selectedIds) {
+            const container = document.getElementById('showcase-offers-list');
+            container.innerHTML = '';
+            
+            if (allOffers.length === 0) {
+                container.innerHTML = '<p style="color: #6b7280; font-size: 0.9rem;">Нет доступных офферов. Создайте их на вкладке "Офферы".</p>';
+                return;
+            }
+
+            // Sort offers: selected ones first (in order of selectedIds), then the rest
+            const sortedOffers = [];
+            selectedIds.forEach(id => {
+                const offer = allOffers.find(o => o.id === id);
+                if (offer) sortedOffers.push(offer);
+            });
+            allOffers.forEach(offer => {
+                if (!selectedIds.includes(offer.id)) sortedOffers.push(offer);
+            });
+
+            sortedOffers.forEach(offer => {
+                const div = document.createElement('div');
+                div.className = 'offer-item';
+                div.draggable = true;
+                
+                const checked = selectedIds.includes(offer.id) ? 'checked' : '';
+                
+                div.innerHTML = `
+                    <div class="drag-handle">☰</div>
+                    <input type="checkbox" id="offer-${offer.id}" name="sc-offers" value="${offer.id}" ${checked}>
+                    <label for="offer-${offer.id}" style="cursor: pointer; flex: 1;">
+                        <strong>${offer.name}</strong> (Ext ID: ${offer.external_id})
+                    </label>
+                `;
+
+                div.addEventListener('dragstart', handleDragStart);
+                div.addEventListener('dragover', handleDragOver);
+                div.addEventListener('dragend', handleDragEnd);
+
+                container.appendChild(div);
+            });
+        }
+
+        function openOfferModal(offer = null) {
+            document.getElementById('offer-modal-title').textContent = offer ? 'Редактировать оффер' : 'Создать оффер';
+            document.getElementById('offer-id').value = offer ? offer.id : '';
+            
+            document.getElementById('of-ext-id').value = offer?.external_id || '';
+            document.getElementById('of-name').value = offer?.name || '';
+            document.getElementById('of-site-name').value = offer?.site_name || '';
+            document.getElementById('of-url').value = offer?.url || '';
+            document.getElementById('of-logo').value = offer?.logo_url || 'https://logo.s3lds.ru/offers/344/logo/';
+            document.getElementById('of-usp').value = offer?.usp || '';
+            document.getElementById('of-amount-to').value = offer?.amount_to || '';
+            document.getElementById('of-term-to').value = offer?.term_to || '';
+            document.getElementById('of-rate-from').value = offer?.rate_from || '';
+
+            document.getElementById('offer-modal').classList.remove('hidden');
+        }
+
+        function editOffer(offer) {
+            openOfferModal(offer);
+        }
+
+        document.getElementById('offer-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const payload = {
+                external_id: parseInt(document.getElementById('of-ext-id').value),
+                name: document.getElementById('of-name').value,
+                site_name: document.getElementById('of-site-name').value,
+                url: document.getElementById('of-url').value,
+                logo_url: document.getElementById('of-logo').value,
+                usp: document.getElementById('of-usp').value || null,
+                amount_to: document.getElementById('of-amount-to').value ? parseFloat(document.getElementById('of-amount-to').value) : null,
+                term_to: document.getElementById('of-term-to').value ? parseInt(document.getElementById('of-term-to').value) : null,
+                rate_from: document.getElementById('of-rate-from').value ? parseFloat(document.getElementById('of-rate-from').value) : null,
+            };
+
+            const id = document.getElementById('offer-id').value;
+            
+            try {
+                if (id) {
+                    await apiCall(`/offers/${id}`, 'PATCH', payload);
+                } else {
+                    await apiCall('/offers', 'POST', payload);
+                }
+                closeModals();
+                loadOffers();
+            } catch (e) {
+                console.error(e);
+            }
+        });
+
+        async function deleteOffer(id, name) {
+            const confirmed = await showConfirm(`Удалить оффер "${name}"? Это уберет его со всех витрин.`);
+            if (!confirmed) return;
+            await apiCall(`/offers/${id}`, 'DELETE');
+            loadOffers();
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.auth-overlay').forEach(el => {
+                if (el.id !== 'auth-overlay' || apiKey) {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        // Init
+        initApp();
+    </script>
+</body>
+</html>

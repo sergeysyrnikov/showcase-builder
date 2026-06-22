@@ -3,6 +3,17 @@ from fastapi.responses import FileResponse
 
 router = APIRouter(tags=["Frontend"])
 INDEX_HTML_PATH = "app/templates/index.html"
+ADMIN_HTML_PATH = "app/templates/admin.html"
+
+
+@router.get(
+    "/admin",
+    summary="Получить HTML админки",
+    description="Возвращает статический HTML интерфейса конструктора витрин.",
+)
+async def get_admin_html() -> FileResponse:
+    """Возвращает статический HTML файл админки."""
+    return FileResponse(ADMIN_HTML_PATH)
 
 
 @router.get(

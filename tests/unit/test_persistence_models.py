@@ -17,6 +17,7 @@ def test_showcase_orm_to_domain_roundtrip() -> None:
         color_site_background="#ffffff",
         text_title="Подбор займов",
         image_banner_desktop="https://example.com/banner.png",
+        offer_ids=[],
     )
     orm = ShowcaseModel.from_domain(domain_in)
     domain_out = orm.to_domain()
@@ -34,7 +35,7 @@ def test_showcase_from_domain_omits_none_primary_key() -> None:
 
 
 def test_showcase_to_domain_after_assigned_id() -> None:
-    domain = DomainShowcase(slug="fresh", text_subtitle="Subtitle")
+    domain = DomainShowcase(slug="fresh", text_subtitle="Subtitle", offer_ids=[])
     orm = ShowcaseModel.from_domain(domain)
     orm.id = _SHOWCASE_ID
 

@@ -47,7 +47,9 @@ def test_get_public_showcase_returns_showcase_with_offers(
         id=UUID("11111111-1111-1111-1111-111111111111"),
         slug="demo",
         text_title="Подбор займов",
+        offer_ids=[UUID("22222222-2222-2222-2222-222222222221")],
     )
+
     offer_repo.list_all.return_value = (
         [
             Offer(
