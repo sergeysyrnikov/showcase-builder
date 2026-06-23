@@ -73,4 +73,4 @@ class OfferRepository(IOfferRepository):
         stmt = delete(Offer).where(Offer.id == _id)
         result = await self._session.execute(stmt)
         await self._session.flush()
-        return result.rowcount > 0
+        return getattr(result, "rowcount", 0) > 0

@@ -67,7 +67,7 @@ class OfferService:
         offer_data = next((o for o in offers_data if o.get("id") == command.external_id), None)
         if not offer_data:
             raise ValueError(f"Оффер с ID {command.external_id} не найден в Widgetmarket")
-        
+
         create_cmd = CreateOfferCommand(
             external_id=offer_data.get("id"),
             name=offer_data.get("name", "Unknown"),
@@ -76,14 +76,14 @@ class OfferService:
             rounded_logo_url=offer_data.get("roundedLogoUrl"),
             site_name=offer_data.get("siteName", "Unknown"),
         )
-        
+
         # Parse fields
         for field in offer_data.get("fields", []):
             key = field.get("key", "").lower()
             val = field.get("value", "")
             if not val:
                 continue
-            
+
             try:
                 if "ставка от" in key or "rate" in key:
                     create_cmd.rate_from = float(val.replace(",", "."))
@@ -114,8 +114,10 @@ class OfferService:
 
         # Check if offer already exists
         existing = await self._repository.get_by_external_id(create_cmd.external_id)
-        if existing:
-            patch_cmd = PatchOfferCommand(id=existing.id, **{k: v for k, v in asdict(create_cmd).items() if k != "external_id"})
+        if existing and existing.id:
+            patch_cmd = PatchOfferCommand(
+                id=existing.id, **{k: v for k, v in asdict(create_cmd).items() if k != "external_id"}
+            )
             return await self.patch(patch_cmd)
-        
+
         return await self.create(create_cmd)

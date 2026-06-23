@@ -78,7 +78,9 @@ class ShowcaseRepository(IShowcaseRepository):
             if current_offer_ids != offer_ids:
                 from app.infrastructure.persistence.models.showcase_offers import ShowcaseOffer
 
-                model.showcase_offers = [ShowcaseOffer(offer_id=oid, sort_order=idx) for idx, oid in enumerate(offer_ids)]
+                model.showcase_offers = [
+                    ShowcaseOffer(offer_id=oid, sort_order=idx) for idx, oid in enumerate(offer_ids)
+                ]
 
         await self._session.flush()
         return model.to_domain()
@@ -87,4 +89,4 @@ class ShowcaseRepository(IShowcaseRepository):
         stmt = delete(Showcase).where(Showcase.id == _id)
         result = await self._session.execute(stmt)
         await self._session.flush()
-        return result.rowcount > 0
+        return getattr(result, "rowcount", 0) > 0
