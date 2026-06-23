@@ -4,7 +4,7 @@ from uuid import UUID
 from dependency_injector.wiring import inject
 from fastapi import APIRouter, Depends, Path, Query, status
 
-from app.application.services.showcase_commands import (
+from app.application.commands import (
     CreateShowcaseCommand,
     DeleteShowcaseCommand,
     ListShowcasesCommand,

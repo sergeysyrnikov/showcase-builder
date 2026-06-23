@@ -82,6 +82,7 @@ def test_get_public_showcase_returns_not_found_when_missing(
 ) -> None:
     uow, showcase_repo, _offer_repo = public_showcase_uow
     showcase_repo.get_by_slug.return_value = None
+    showcase_repo.get_by_domain.return_value = None
 
     with container.uow.override(uow):
         response = client.get("/api/v1/public/showcase/missing")

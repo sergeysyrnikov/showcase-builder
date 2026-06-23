@@ -85,13 +85,13 @@
             padding: 20px;
             border-radius: 8px;
             background-color: var(--card-bg);
-            box-shadow: 0 4px 14px rgba(17, 24, 39, 0.08);
+            box-shadow: 0 2px 8px rgba(17, 24, 39, 0.04), 0 1px 3px rgba(17, 24, 39, 0.02);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
         .offer-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 10px 24px rgba(17, 24, 39, 0.12);
+            box-shadow: 0 8px 20px rgba(17, 24, 39, 0.08), 0 4px 8px rgba(17, 24, 39, 0.04);
         }
 
         .offer-logo {
@@ -272,7 +272,17 @@
 
         function getSlugFromPath(pathname) {
             const parts = pathname.split('/').filter(Boolean);
-            return parts.length > 0 ? parts[parts.length - 1] : DEFAULT_SLUG;
+            if (parts.length > 0) {
+                return parts[parts.length - 1];
+            }
+            
+            // Если путь пустой, проверяем домен. Если это не локалхост, используем домен как slug.
+            const hostname = window.location.hostname;
+            if (hostname && hostname !== 'localhost' && hostname !== '127.0.0.1') {
+                return hostname;
+            }
+            
+            return DEFAULT_SLUG;
         }
 
         function renderShowcase(data) {
@@ -306,6 +316,36 @@
             setCssVariable(root, '--usp-bg', showcase.color_usp_background);
             setCssVariable(root, '--usp-text', showcase.color_usp_text);
             setCssVariable(root, '--font-family', normalizeFontFamily(showcase.font_family));
+
+            if (showcase.custom_head_code) {
+                const div = document.createElement('div');
+                div.innerHTML = showcase.custom_head_code;
+                Array.from(div.childNodes).forEach(node => {
+                    if (node.tagName === 'SCRIPT') {
+                        const script = document.createElement('script');
+                        script.text = node.textContent;
+                        Array.from(node.attributes).forEach(attr => script.setAttribute(attr.name, attr.value));
+                        document.head.appendChild(script);
+                    } else {
+                        document.head.appendChild(node);
+                    }
+                });
+            }
+
+            if (showcase.custom_body_code) {
+                const div = document.createElement('div');
+                div.innerHTML = showcase.custom_body_code;
+                Array.from(div.childNodes).forEach(node => {
+                    if (node.tagName === 'SCRIPT') {
+                        const script = document.createElement('script');
+                        script.text = node.textContent;
+                        Array.from(node.attributes).forEach(attr => script.setAttribute(attr.name, attr.value));
+                        document.body.appendChild(script);
+                    } else {
+                        document.body.appendChild(node);
+                    }
+                });
+            }
         }
 
         function setupBanner(desktopUrl, mobileUrl) {
@@ -379,14 +419,24 @@
 
             appendParam(params, 'Сумма:', formatRange(offer.amount_from, offer.amount_to, '₽'));
             appendParam(params, 'Срок:', formatRange(offer.term_from, offer.term_to, 'дней'));
+            appendParam(params, 'Возраст:', formatRange(offer.age_from, offer.age_to, 'лет'));
             appendParam(
                 params,
                 'Ставка:',
-                offer.rate_from !== null && offer.rate_from !== undefined ? `от ${offer.rate_from}%` : '',
+                formatRate(offer.rate_from, offer.rate_to)
             );
-            appendParam(params, 'Одобрение:', offer.approval_rate, true);
+            appendParam(params, 'Одобрение:', formatApprovalRate(offer.approval_rate), true);
 
             return params;
+        }
+
+        function formatApprovalRate(rate) {
+            if (!rate) return '';
+            // Если ввели просто число (например, "98"), добавляем знак процента
+            if (!isNaN(rate) && rate.toString().trim() !== '') {
+                return `${rate}%`;
+            }
+            return rate;
         }
 
         function appendParam(container, label, value, accent = false) {
@@ -421,14 +471,28 @@
         }
 
         function formatRange(from, to, unit) {
+            if (from !== null && from !== undefined && to !== null && to !== undefined) {
+                return `${from} - ${to} ${unit}`;
+            }
             if (to !== null && to !== undefined) {
                 return `до ${to} ${unit}`;
             }
-
             if (from !== null && from !== undefined) {
                 return `от ${from} ${unit}`;
             }
+            return '';
+        }
 
+        function formatRate(from, to) {
+            if (from !== null && from !== undefined && to !== null && to !== undefined) {
+                return `${from} - ${to}%`;
+            }
+            if (from !== null && from !== undefined) {
+                return `от ${from}%`;
+            }
+            if (to !== null && to !== undefined) {
+                return `до ${to}%`;
+            }
             return '';
         }
 

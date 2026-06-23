@@ -7,6 +7,12 @@ from app.core.constants.field_lengths import INN_MAX_LENGTH, NAME_MAX_LENGTH, UR
 from app.domain.models.offer import Offer
 
 
+class ImportOfferInDto(BaseModel):
+    """Схема импорта оффера из Widgetmarket."""
+
+    external_id: int = Field(description="Внешний ID (widgetmarket)")
+
+
 class OfferInDto(BaseModel):
     """Схема создания оффера."""
 

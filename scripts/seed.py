@@ -27,6 +27,10 @@ async def run_seed() -> None:
             "color_site_background": "#f5f7f9",
             "color_button_background": "#28a745",
             "color_button_text": "#ffffff",
+            "image_banner_desktop": "https://dummyimage.com/1200x400/f3f4f6/a1a1aa.png?text=Desktop+Banner",
+            "image_banner_mobile": "https://dummyimage.com/600x400/f3f4f6/a1a1aa.png?text=Mobile+Banner",
+            "custom_head_code": "<!-- Demo Head Code -->",
+            "custom_body_code": "<!-- Demo Body Code -->",
         }
 
         stmt_showcase = insert(Showcase).values(**showcase_data)

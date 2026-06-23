@@ -272,7 +272,10 @@
             <div class="card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                     <h2>Список офферов</h2>
-                    <button class="btn" onclick="openOfferModal()">Создать оффер</button>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-secondary" onclick="importOfferPrompt()">Импорт из Widgetmarket</button>
+                        <button class="btn" onclick="openOfferModal()">Создать оффер</button>
+                    </div>
                 </div>
                 <div style="overflow-x: auto;">
                     <table>
@@ -334,6 +337,18 @@
                             <label>Баннер (Мобайл URL)</label>
                             <input type="url" id="sc-banner-mobile" class="form-control" placeholder="https://dummyimage.com/600x400/f3f4f6/a1a1aa.png?text=Mobile+Banner">
                         </div>
+                        <div class="form-group">
+                            <label>Шрифт (Font Family)</label>
+                            <input type="text" id="sc-font-family" class="form-control" placeholder="Montserrat">
+                        </div>
+                        <div class="form-group">
+                            <label>Кастомный код (&lt;head&gt;)</label>
+                            <textarea id="sc-custom-head" class="form-control" rows="3" placeholder="<!-- Счётчики, метрики -->"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Кастомный код (&lt;body&gt;)</label>
+                            <textarea id="sc-custom-body" class="form-control" rows="3" placeholder="<!-- Скрипты, пиксели -->"></textarea>
+                        </div>
                     </div>
                     
                     <div>
@@ -357,6 +372,14 @@
                         <div class="form-group color-input">
                             <input type="color" id="sc-color-btn-text" value="#ffffff">
                             <label>Текст кнопки</label>
+                        </div>
+                        <div class="form-group color-input">
+                            <input type="color" id="sc-color-usp-bg" value="#eef8f1">
+                            <label>Фон УТП</label>
+                        </div>
+                        <div class="form-group color-input">
+                            <input type="color" id="sc-color-usp-text" value="#28a745">
+                            <label>Текст УТП</label>
                         </div>
                     </div>
                 </div>
@@ -410,6 +433,18 @@
                             <label>Ссылка на логотип *</label>
                             <input type="url" id="of-logo" class="form-control" required value="https://logo.s3lds.ru/offers/344/logo/">
                         </div>
+                        <div class="form-group">
+                            <label>Круглый логотип (URL)</label>
+                            <input type="url" id="of-rounded-logo" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Юр. лицо (ООО ...)</label>
+                            <input type="text" id="of-legal-name" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>ИНН</label>
+                            <input type="text" id="of-inn" class="form-control">
+                        </div>
                     </div>
                     
                     <div>
@@ -418,17 +453,49 @@
                             <label>УТП (плашка)</label>
                             <input type="text" id="of-usp" class="form-control" placeholder="Например: Получение онлайн">
                         </div>
-                        <div class="form-group">
-                            <label>Сумма до (₽)</label>
-                            <input type="number" id="of-amount-to" class="form-control" placeholder="20000">
+                        <div style="display: flex; gap: 10px;">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Сумма от (₽)</label>
+                                <input type="number" id="of-amount-from" class="form-control" placeholder="1000">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Сумма до (₽)</label>
+                                <input type="number" id="of-amount-to" class="form-control" placeholder="20000">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Срок от (дней)</label>
+                                <input type="number" id="of-term-from" class="form-control" placeholder="5">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Срок до (дней)</label>
+                                <input type="number" id="of-term-to" class="form-control" placeholder="30">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Ставка от (%)</label>
+                                <input type="number" step="0.01" id="of-rate-from" class="form-control" placeholder="0">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Ставка до (%)</label>
+                                <input type="number" step="0.01" id="of-rate-to" class="form-control" placeholder="0.8">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Возраст от</label>
+                                <input type="number" id="of-age-from" class="form-control" placeholder="18">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Возраст до</label>
+                                <input type="number" id="of-age-to" class="form-control" placeholder="65">
+                            </div>
                         </div>
                         <div class="form-group">
-                            <label>Срок до (дней)</label>
-                            <input type="number" id="of-term-to" class="form-control" placeholder="30">
-                        </div>
-                        <div class="form-group">
-                            <label>Ставка от (%)</label>
-                            <input type="number" step="0.01" id="of-rate-from" class="form-control" placeholder="0.8">
+                            <label>Одобрение</label>
+                            <input type="text" id="of-approval-rate" class="form-control" placeholder="98%">
                         </div>
                     </div>
                 </div>
@@ -458,6 +525,20 @@
             <div style="display: flex; gap: 10px; justify-content: center;">
                 <button id="confirm-btn-cancel" class="btn btn-secondary" style="flex: 1;" onclick="resolveConfirm(false)">Отмена</button>
                 <button id="confirm-btn-ok" class="btn btn-danger" style="flex: 1;" onclick="resolveConfirm(true)">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Prompt Modal -->
+    <div id="prompt-modal" class="auth-overlay hidden" style="z-index: 2000;">
+        <div class="auth-modal" style="max-width: 400px; text-align: center;">
+            <h3 style="margin-bottom: 15px;" id="prompt-title">Введите значение</h3>
+            <form id="prompt-form" style="margin-bottom: 25px;">
+                <input type="text" id="prompt-input" class="form-control" required>
+            </form>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button id="prompt-btn-cancel" class="btn btn-secondary" style="flex: 1;" onclick="resolvePrompt(null)">Отмена</button>
+                <button id="prompt-btn-ok" class="btn" style="flex: 1;" onclick="submitPrompt()">ОК</button>
             </div>
         </div>
     </div>
@@ -492,21 +573,13 @@
                 const btnCancel = document.getElementById('confirm-btn-cancel');
                 const btnOk = document.getElementById('confirm-btn-ok');
                 
-                // Set focus to Cancel button by default with a slight delay
-                // to ensure the modal is fully visible and browser can apply focus styles
-                setTimeout(() => {
-                    btnCancel.focus();
-                }, 10);
+                setTimeout(() => btnCancel.focus(), 10);
                 
-                // Handle keyboard navigation
                 confirmKeydownHandler = function(e) {
                     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
                         e.preventDefault();
-                        if (document.activeElement === btnCancel) {
-                            btnOk.focus();
-                        } else {
-                            btnCancel.focus();
-                        }
+                        if (document.activeElement === btnCancel) btnOk.focus();
+                        else btnCancel.focus();
                     } else if (e.key === 'Escape') {
                         e.preventDefault();
                         resolveConfirm(false);
@@ -525,6 +598,50 @@
                 confirmKeydownHandler = null;
             }
             if (confirmResolve) confirmResolve(result);
+        }
+
+        let promptResolve = null;
+        let promptKeydownHandler = null;
+
+        function showPrompt(title, placeholder = '') {
+            return new Promise(resolve => {
+                document.getElementById('prompt-title').textContent = title;
+                const input = document.getElementById('prompt-input');
+                input.value = '';
+                input.placeholder = placeholder;
+                document.getElementById('prompt-modal').classList.remove('hidden');
+                
+                setTimeout(() => input.focus(), 10);
+                
+                promptKeydownHandler = function(e) {
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        resolvePrompt(null);
+                    }
+                };
+                
+                document.addEventListener('keydown', promptKeydownHandler);
+                promptResolve = resolve;
+            });
+        }
+
+        function submitPrompt() {
+            const val = document.getElementById('prompt-input').value;
+            if (val) resolvePrompt(val);
+        }
+
+        document.getElementById('prompt-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            submitPrompt();
+        });
+
+        function resolvePrompt(result) {
+            document.getElementById('prompt-modal').classList.add('hidden');
+            if (promptKeydownHandler) {
+                document.removeEventListener('keydown', promptKeydownHandler);
+                promptKeydownHandler = null;
+            }
+            if (promptResolve) promptResolve(result);
         }
 
         // Drag and Drop handlers
@@ -591,7 +708,8 @@
                 
                 if (!res.ok) {
                     const err = await res.json().catch(() => ({}));
-                    await showAlert(`Ошибка: ${err.error?.message || res.statusText}`);
+                    const errorMsg = err.detail || err.error?.message || res.statusText;
+                    await showAlert(errorMsg);
                     throw new Error('API Error');
                 }
 
@@ -676,12 +794,17 @@
             document.getElementById('sc-button-text').value = sc?.text_button || '';
             document.getElementById('sc-banner-desktop').value = sc?.image_banner_desktop || '';
             document.getElementById('sc-banner-mobile').value = sc?.image_banner_mobile || '';
+            document.getElementById('sc-font-family').value = sc?.font_family || '';
+            document.getElementById('sc-custom-head').value = sc?.custom_head_code || '';
+            document.getElementById('sc-custom-body').value = sc?.custom_body_code || '';
             
             document.getElementById('sc-color-bg').value = sc?.color_site_background || '#f5f7f9';
             document.getElementById('sc-color-text').value = sc?.color_text_blocks || '#111827';
             document.getElementById('sc-color-card').value = sc?.color_offers_background || '#ffffff';
             document.getElementById('sc-color-btn').value = sc?.color_button_background || '#28a745';
             document.getElementById('sc-color-btn-text').value = sc?.color_button_text || '#ffffff';
+            document.getElementById('sc-color-usp-bg').value = sc?.color_usp_background || '#eef8f1';
+            document.getElementById('sc-color-usp-text').value = sc?.color_usp_text || '#28a745';
 
             renderOfferCheckboxes(sc?.offer_ids || []);
             document.getElementById('showcase-modal').classList.remove('hidden');
@@ -711,11 +834,16 @@
                 text_button: document.getElementById('sc-button-text').value || null,
                 image_banner_desktop: document.getElementById('sc-banner-desktop').value || null,
                 image_banner_mobile: document.getElementById('sc-banner-mobile').value || null,
+                font_family: document.getElementById('sc-font-family').value || null,
+                custom_head_code: document.getElementById('sc-custom-head').value || null,
+                custom_body_code: document.getElementById('sc-custom-body').value || null,
                 color_site_background: document.getElementById('sc-color-bg').value,
                 color_text_blocks: document.getElementById('sc-color-text').value,
                 color_offers_background: document.getElementById('sc-color-card').value,
                 color_button_background: document.getElementById('sc-color-btn').value,
                 color_button_text: document.getElementById('sc-color-btn-text').value,
+                color_usp_background: document.getElementById('sc-color-usp-bg').value,
+                color_usp_text: document.getElementById('sc-color-usp-text').value,
                 offer_ids: selectedOffers
             };
 
@@ -808,10 +936,19 @@
             document.getElementById('of-site-name').value = offer?.site_name || '';
             document.getElementById('of-url').value = offer?.url || '';
             document.getElementById('of-logo').value = offer?.logo_url || 'https://logo.s3lds.ru/offers/344/logo/';
+            document.getElementById('of-rounded-logo').value = offer?.rounded_logo_url || '';
+            document.getElementById('of-legal-name').value = offer?.legal_name || '';
+            document.getElementById('of-inn').value = offer?.inn || '';
             document.getElementById('of-usp').value = offer?.usp || '';
+            document.getElementById('of-amount-from').value = offer?.amount_from || '';
             document.getElementById('of-amount-to').value = offer?.amount_to || '';
+            document.getElementById('of-term-from').value = offer?.term_from || '';
             document.getElementById('of-term-to').value = offer?.term_to || '';
-            document.getElementById('of-rate-from').value = offer?.rate_from || '';
+            document.getElementById('of-rate-from').value = offer?.rate_from !== null && offer?.rate_from !== undefined ? offer.rate_from : '';
+            document.getElementById('of-rate-to').value = offer?.rate_to !== null && offer?.rate_to !== undefined ? offer.rate_to : '';
+            document.getElementById('of-age-from').value = offer?.age_from || '';
+            document.getElementById('of-age-to').value = offer?.age_to || '';
+            document.getElementById('of-approval-rate').value = offer?.approval_rate || '';
 
             document.getElementById('offer-modal').classList.remove('hidden');
         }
@@ -829,10 +966,19 @@
                 site_name: document.getElementById('of-site-name').value,
                 url: document.getElementById('of-url').value,
                 logo_url: document.getElementById('of-logo').value,
+                rounded_logo_url: document.getElementById('of-rounded-logo').value || null,
+                legal_name: document.getElementById('of-legal-name').value || null,
+                inn: document.getElementById('of-inn').value || null,
                 usp: document.getElementById('of-usp').value || null,
+                amount_from: document.getElementById('of-amount-from').value ? parseFloat(document.getElementById('of-amount-from').value) : null,
                 amount_to: document.getElementById('of-amount-to').value ? parseFloat(document.getElementById('of-amount-to').value) : null,
+                term_from: document.getElementById('of-term-from').value ? parseInt(document.getElementById('of-term-from').value) : null,
                 term_to: document.getElementById('of-term-to').value ? parseInt(document.getElementById('of-term-to').value) : null,
                 rate_from: document.getElementById('of-rate-from').value ? parseFloat(document.getElementById('of-rate-from').value) : null,
+                rate_to: document.getElementById('of-rate-to').value ? parseFloat(document.getElementById('of-rate-to').value) : null,
+                age_from: document.getElementById('of-age-from').value ? parseInt(document.getElementById('of-age-from').value) : null,
+                age_to: document.getElementById('of-age-to').value ? parseInt(document.getElementById('of-age-to').value) : null,
+                approval_rate: document.getElementById('of-approval-rate').value || null,
             };
 
             const id = document.getElementById('offer-id').value;
@@ -855,6 +1001,24 @@
             if (!confirmed) return;
             await apiCall(`/offers/${id}`, 'DELETE');
             loadOffers();
+        }
+
+        async function importOfferPrompt() {
+            const extIdStr = await showPrompt('Введите внешний ID оффера', 'Например, 344');
+            if (!extIdStr) return;
+            const extId = parseInt(extIdStr, 10);
+            if (isNaN(extId)) {
+                await showAlert('Неверный формат ID');
+                return;
+            }
+            
+            try {
+                await apiCall('/offers/import', 'POST', { external_id: extId });
+                await showAlert('Оффер успешно импортирован!');
+                loadOffers();
+            } catch (e) {
+                console.error(e);
+            }
         }
 
         function closeModals() {

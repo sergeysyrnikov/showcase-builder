@@ -44,6 +44,7 @@ class DomainMappingMixin(Generic[DomainT]):
     __domain_cls__: type[DomainT]
     __to_domain_converters__: dict[str, Callable[[Any], Any]] = {}
     __from_domain_converters__: dict[str, Callable[[Any], Any]] = {}
+    __exclude_from_domain__: frozenset[str] = frozenset()
 
     @classmethod
     def _orm_primary_key_attribute_names(cls) -> frozenset[str]:
@@ -93,6 +94,9 @@ class DomainMappingMixin(Generic[DomainT]):
 
         kwargs: dict[str, Any] = {}
         for field_name in cls._domain_field_names():
+            if field_name in getattr(cls, "__exclude_from_domain__", frozenset()):
+                continue
+
             value = getattr(domain_obj, field_name)
             if value is None and (field_name in pk_attrs or field_name in _TIMESTAMP_OMIT_IF_NONE):
                 continue

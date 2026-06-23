@@ -3,7 +3,8 @@ from uuid import UUID
 
 import pytest
 
-from app.application.services import ListOffersCommand, OfferService
+from app.application.commands import ListOffersCommand
+from app.application.services import OfferService
 from app.domain.models.offer import Offer
 
 

@@ -40,6 +40,9 @@ class ShowcaseInDto(BaseModel):
         description="URL изображения баннера для мобильных устройств",
     )
 
+    custom_head_code: str | None = Field(default=None, description="Кастомный код в <head>")
+    custom_body_code: str | None = Field(default=None, description="Кастомный код в <body>")
+
     offer_ids: list[UUID] | None = Field(default=None, description="Список ID офферов")
 
 
@@ -75,6 +78,9 @@ class ShowcasePatchDto(BaseModel):
         max_length=URL_MAX_LENGTH,
         description="URL изображения баннера для мобильных устройств",
     )
+
+    custom_head_code: str | None = Field(default=None, description="Кастомный код в <head>")
+    custom_body_code: str | None = Field(default=None, description="Кастомный код в <body>")
 
     offer_ids: list[UUID] | None = Field(default=None, description="Список ID офферов")
 
@@ -112,6 +118,9 @@ class ShowcaseOutDto(BaseModel):
         max_length=URL_MAX_LENGTH,
         description="URL изображения баннера для мобильных устройств",
     )
+
+    custom_head_code: str | None = Field(default=None, description="Кастомный код в <head>")
+    custom_body_code: str | None = Field(default=None, description="Кастомный код в <body>")
 
     offer_ids: list[UUID] | None = Field(default=None, description="Список ID офферов")
 

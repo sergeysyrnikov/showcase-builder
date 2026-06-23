@@ -36,6 +36,9 @@ class Showcase(Base, PrimaryKeyMixin, TimestampsMixin, DomainMappingMixin[Domain
     image_banner_desktop: Mapped[str | None] = mapped_column(String(URL_MAX_LENGTH), nullable=True)
     image_banner_mobile: Mapped[str | None] = mapped_column(String(URL_MAX_LENGTH), nullable=True)
 
+    custom_head_code: Mapped[str | None] = mapped_column(String, nullable=True)
+    custom_body_code: Mapped[str | None] = mapped_column(String, nullable=True)
+
     showcase_offers: Mapped[list[ShowcaseOffer]] = relationship(
         order_by=ShowcaseOffer.sort_order,
         cascade="all, delete-orphan",
@@ -48,33 +51,10 @@ class Showcase(Base, PrimaryKeyMixin, TimestampsMixin, DomainMappingMixin[Domain
     )
 
     __to_domain_converters__ = {}
+    __exclude_from_domain__ = frozenset({"offer_ids"})
 
     @property
     def offer_ids(self) -> list[UUID]:
         if "showcase_offers" in self.__dict__:
             return [so.offer_id for so in self.showcase_offers]
         return []
-
-    def to_domain(self) -> DomainShowcase:
-        return super().to_domain()
-
-    @classmethod
-    def from_domain(cls, domain_obj: DomainShowcase) -> "Showcase":
-        # Remove offer_ids before passing to ORM constructor
-        kwargs = {}
-        converters = cls.__from_domain_converters__
-        pk_attrs = cls._orm_primary_key_attribute_names()
-
-        for field_name in cls._domain_field_names():
-            if field_name == "offer_ids":
-                continue
-
-            value = getattr(domain_obj, field_name)
-            if value is None and (field_name in pk_attrs or field_name in {"created_at", "updated_at"}):
-                continue
-            converter = converters.get(field_name)
-            if converter is not None:
-                value = converter(value)
-            kwargs[field_name] = value
-
-        return cls(**kwargs)

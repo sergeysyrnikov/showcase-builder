@@ -33,6 +33,8 @@ class CreateShowcaseCommand:
     text_button: str | None = None
     image_banner_desktop: str | None = None
     image_banner_mobile: str | None = None
+    custom_head_code: str | None = None
+    custom_body_code: str | None = None
     offer_ids: list[UUID] | None = None
 
 
@@ -57,6 +59,8 @@ class PatchShowcaseCommand:
     text_button: str | None = None
     image_banner_desktop: str | None = None
     image_banner_mobile: str | None = None
+    custom_head_code: str | None = None
+    custom_body_code: str | None = None
     offer_ids: list[UUID] | None = None
 
 

@@ -10,6 +10,11 @@ class ListOffersCommand:
 
 
 @dataclass
+class ImportOfferCommand:
+    external_id: int
+
+
+@dataclass
 class CreateOfferCommand:
     external_id: int
     name: str

@@ -1,5 +1,10 @@
 # Showcase Builder Service
 
+**Демо-видео проекта находятся в директории `docs/demo_video/`**
+
+Проект запускается одной командой: **`make up`**. 
+Для доступа к админ-панели необходимо задать ключ администратора (`APP_ADMIN_API_KEY`) в файле `.env` (пример в `.env.example`).
+
 Сервис **конструктора витрин** для вебмастеров: настройка дизайна витрины займов, хранение офферов в PostgreSQL и отдача публичного API + статического HTML-клиента для рендера страницы.
 
 ## Стек и инструменты
@@ -37,12 +42,14 @@ make up
 
 ## API (текущий MVP)
 
-- `GET /api/v1/public/showcase/{slug}` — витрина + список офферов (Public API)
+- `GET /api/v1/public/showcase/{slug_or_domain}` — витрина + список офферов (Public API)
 - `GET /` и `GET /{slug}` — статический HTML (`app/templates/index.html`)
 - `GET /api/v1/health/` — liveness
 - `GET /api/v1/` — корневой эндпойнт сервиса
+- `GET /admin` — статический HTML админки (`app/templates/admin.html`)
+- `GET /api/v1/admin/*` — Admin API (защищено `X-API-KEY`)
 
-Admin API и авторизация — в roadmap (`plan.md`).
+Admin API и базовая авторизация по ключу реализованы. Поддержка кастомного кода (счётчики/пиксели) и импорт офферов из Widgetmarket интегрированы.
 
 ## Архитектура и код
 

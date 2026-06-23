@@ -15,6 +15,11 @@ class IShowcaseRepository(IRepository[Showcase], ABC):
         ...
 
     @abstractmethod
+    async def get_by_domain(self, domain: str) -> Showcase | None:
+        """Get a showcase by its tracking domain."""
+        ...
+
+    @abstractmethod
     async def list_all(self, *, limit: int = 100, offset: int = 0) -> tuple[Sequence[Showcase], int]:
         """List showcases with pagination."""
         ...

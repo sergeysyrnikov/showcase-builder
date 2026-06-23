@@ -3,7 +3,8 @@ from typing import Annotated
 from dependency_injector.wiring import inject
 from fastapi import APIRouter, Depends, Path
 
-from app.application.services import GetShowcaseCommand, ListOffersCommand, OfferService, ShowcaseService
+from app.application.commands import GetShowcaseCommand, ListOffersCommand
+from app.application.services import OfferService, ShowcaseService
 from app.domain.exceptions import EntityNotFoundError
 from app.infrastructure.persistence.sqlalchemy_unit_of_work import SqlAlchemyUnitOfWork
 from app.interfaces.api.dependencies.uow import get_uow

@@ -2,11 +2,12 @@ from typing import Annotated
 from uuid import UUID
 
 from dependency_injector.wiring import inject
-from fastapi import APIRouter, Depends, Path, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 
-from app.application.services.offer_commands import (
+from app.application.commands import (
     CreateOfferCommand,
     DeleteOfferCommand,
+    ImportOfferCommand,
     ListOffersCommand,
     PatchOfferCommand,
 )
@@ -14,7 +15,13 @@ from app.application.services.offer_service import OfferService
 from app.infrastructure.persistence.sqlalchemy_unit_of_work import SqlAlchemyUnitOfWork
 from app.interfaces.api.dependencies.auth import verify_api_key
 from app.interfaces.api.dependencies.uow import get_uow
-from app.interfaces.api.schemas.offer.offer import ListOffersOutDto, OfferInDto, OfferOutDto, OfferPatchDto
+from app.interfaces.api.schemas.offer.offer import (
+    ImportOfferInDto,
+    ListOffersOutDto,
+    OfferInDto,
+    OfferOutDto,
+    OfferPatchDto,
+)
 
 router = APIRouter(prefix="/admin/offers", tags=["Admin Offers"], dependencies=[Depends(verify_api_key)])
 
@@ -36,6 +43,35 @@ async def list_offers(
     command = ListOffersCommand(limit=limit, offset=offset)
     items, total = await service.list_offers(command)
     return ListOffersOutDto(items=[OfferOutDto.from_domain(i) for i in items], total=total)
+
+
+@router.post(
+    "/import",
+    response_model=OfferOutDto,
+    status_code=status.HTTP_201_CREATED,
+    summary="Импортировать оффер из Widgetmarket",
+    description="Импортирует или обновляет оффер по внешнему ID из Widgetmarket.",
+)
+async def import_offer(
+    body: ImportOfferInDto,
+    uow: SqlAlchemyUnitOfWork = Depends(get_uow),
+) -> OfferOutDto:
+    """Импортирует оффер из Widgetmarket."""
+    service = OfferService(repository=uow.offers)
+    command = ImportOfferCommand(external_id=body.external_id)
+    try:
+        item = await service.import_from_widgetmarket(command)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e),
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Внутренняя ошибка при импорте: {str(e)}",
+        )
+    return OfferOutDto.from_domain(item)
 
 
 @router.post(

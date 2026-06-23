@@ -27,7 +27,7 @@ Public showcase использует UoW в роутере: `ShowcaseService` + 
 
 `interfaces → application → domain ← infrastructure`
 
-- Commands: `app/application/services/*_commands.py` (`GetShowcaseCommand`, `ListOffersCommand`, …)
+- Commands: `app/application/commands/*_commands.py` (`GetShowcaseCommand`, `ListOffersCommand`, …)
 - DI: `app/core/di/containers.py` — `Container`, wiring для роутов и `app.app`
 - Исключения: `EntityNotFoundError` → `app/core/exception_handlers.py`
 

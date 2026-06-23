@@ -31,5 +31,9 @@ class Showcase:
     image_banner_desktop: str | None = None
     image_banner_mobile: str | None = None
 
+    # Кастомный код
+    custom_head_code: str | None = None
+    custom_body_code: str | None = None
+
     # Офферы
     offer_ids: list[UUID] | None = None

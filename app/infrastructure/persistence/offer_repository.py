@@ -1,7 +1,7 @@
 from typing import Sequence
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domain.interfaces.repository.offer_repository import IOfferRepository
@@ -63,19 +63,14 @@ class OfferRepository(IOfferRepository):
             return None
 
         for key, value in updates.items():
-            if hasattr(model, key):
+            if hasattr(model, key) and getattr(model, key) != value:
                 setattr(model, key, value)
 
         await self._session.flush()
         return model.to_domain()
 
     async def delete_by_id(self, _id: UUID) -> bool:
-        stmt = select(Offer).where(Offer.id == _id)
+        stmt = delete(Offer).where(Offer.id == _id)
         result = await self._session.execute(stmt)
-        model = result.scalar_one_or_none()
-        if model is None:
-            return False
-
-        await self._session.delete(model)
         await self._session.flush()
-        return True
+        return result.rowcount > 0

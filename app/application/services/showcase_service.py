@@ -1,6 +1,6 @@
 from dataclasses import asdict
 
-from app.application.services.showcase_commands import (
+from app.application.commands import (
     CreateShowcaseCommand,
     DeleteShowcaseCommand,
     GetShowcaseCommand,
@@ -17,7 +17,10 @@ class ShowcaseService:
         self._repository = repository
 
     async def get_by_slug(self, command: GetShowcaseCommand) -> Showcase | None:
-        return await self._repository.get_by_slug(command.slug)
+        showcase = await self._repository.get_by_slug(command.slug)
+        if not showcase:
+            showcase = await self._repository.get_by_domain(command.slug)
+        return showcase
 
     async def list_showcases(self, command: ListShowcasesCommand) -> tuple[list[Showcase], int]:
         showcases, total = await self._repository.list_all(limit=command.limit, offset=command.offset)

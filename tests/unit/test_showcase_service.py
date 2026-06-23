@@ -3,7 +3,8 @@ from uuid import UUID
 
 import pytest
 
-from app.application.services import GetShowcaseCommand, ListShowcasesCommand, ShowcaseService
+from app.application.commands import GetShowcaseCommand, ListShowcasesCommand
+from app.application.services import ShowcaseService
 from app.domain.models.showcase import Showcase
 
 
@@ -32,6 +33,7 @@ async def test_get_by_slug_returns_showcase() -> None:
 async def test_get_by_slug_returns_none_when_missing() -> None:
     repository = AsyncMock()
     repository.get_by_slug.return_value = None
+    repository.get_by_domain.return_value = None
     service = ShowcaseService(repository=repository)
 
     result = await service.get_by_slug(GetShowcaseCommand(slug="missing"))
